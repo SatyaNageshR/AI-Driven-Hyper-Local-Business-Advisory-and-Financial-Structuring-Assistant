@@ -1,0 +1,23 @@
+{
+  "appName": "AI Business Advisor",
+  "welcome": "Welcome to AI-Driven Business Advisory",
+  "selectLanguage": "Select Language",
+  "english": "English",
+  "telugu": "తెలుగు",
+  "hindi": "हिंदी",
+  "continue": "Continue",
+  "back": "Back",
+  "next": "Next",
+  "save": "Save",
+  "saveProgress": "Save Progress",
+  "onboarding": "Onboarding",
+  "dashboard": "Dashboard",
+  "businessProfile": "Business Profile",
+  "financialPlanning": "Financial Planning",
+  "recommendations": "Recommendations",
+  "schemes": "Government Schemes",
+  "marketAnalysis": "Market Analysis",
+  "swotAnalysis": "SWOT Analysis",
+  "logout": "Logout",
+  "login": "Login"
+}
