@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.pyc
+*.pyw
+.env
+*.env.local
+
+# Database
+*.db
+*.sqlite3
+
+# FastAPI/uvicorn
+.uwsgi
+
+# Build/
+/build/
+/dist/
+/*.egg-info/
