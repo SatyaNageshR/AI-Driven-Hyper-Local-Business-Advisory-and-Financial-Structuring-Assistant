@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Link } from 'react-router-dom';
-import { useTranslation, I18nextProvider } from 'react-i18next';
-import i18n from './i18n';
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AuthProvider, useAuth } from '@/components/auth/auth-context';
 import AppLayout from '@/layout/AppLayout';
 import OnboardingForm from '@/components/onboarding/onboarding-form';
@@ -9,23 +8,9 @@ import Dashboard from '@/components/dashboard/dashboard';
 import LoginPage from '@/components/auth/LoginPage';
 import RegisterPage from '@/components/auth/RegisterPage';
 
-const App: React.FC = () => {
+const AppRoutes: React.FC = () => {
   const { t } = useTranslation();
-  const { isAuthenticated, login, logout } = useAuth();
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    // Check for saved onboarding progress
-    const checkAuth = () => {
-      const progress = localStorage.getItem('onboarding_progress');
-      if (progress) {
-        login(JSON.parse(progress));
-      }
-      setLoading(false);
-    };
-
-    checkAuth();
-  }, [login]);
+  const { isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
@@ -37,36 +22,26 @@ const App: React.FC = () => {
 
   return (
     <Router>
-      <I18nextProvider i18n={i18n}>
-        <AuthProvider>
-          {isAuthenticated ? (
-            <AppLayout>
-              <Routes>
-                <Route path="/onboarding" element={<OnboardingForm />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/schemes" element={<div>{t('schemesPage') || 'Schemes Page'}</div>} />
-                <Route path="/analysis" element={<div>{t('analysisPage') || 'Analysis Page'}</div>} />
-                <Route path="/" element={<Dashboard />} />
-              </Routes>
-            </AppLayout>
-          ) : (
-            <div className="min-h-screen">
-              <LanguageSwitcher />
-              <Routes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/onboarding" element={<OnboardingForm />} />
-                <Route path="/dashboard" element={<Dashboard />} />
-                <Route path="/schemes" element={<div>{t('schemesPage') || 'Schemes Page'}</div>} />
-                <Route path="/analysis" element={<div>{t('analysisPage') || 'Analysis Page'}</div>} />
-                <Route path="/" element={<Dashboard />} />
-              </Routes>
-            </div>
-          )}
-        </AuthProvider>
-      </I18nextProvider>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route path="/" element={isAuthenticated ? <Dashboard /> : <Navigate to="/onboarding" replace />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/onboarding" element={<OnboardingForm />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
+          <Route path="/schemes" element={<div>{t('schemesPage') || 'Schemes information will appear here.'}</div>} />
+          <Route path="/analysis" element={<div>{t('analysisPage') || 'Market analysis will appear here.'}</div>} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
     </Router>
   );
 };
+
+const App: React.FC = () => (
+  <AuthProvider>
+    <AppRoutes />
+  </AuthProvider>
+);
 
 export default App;
