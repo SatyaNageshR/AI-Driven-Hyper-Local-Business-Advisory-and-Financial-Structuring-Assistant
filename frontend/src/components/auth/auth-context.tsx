@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 type UserContextType = {
   isAuthenticated: boolean;
@@ -10,7 +10,7 @@ type UserContextType = {
 
 const UserContext = createContext<UserContextType | undefined>(undefined);
 
-export const useAuth = () => {
+export const useAuth = (): UserContextType => {
   const ctx = useContext(UserContext);
   if (!ctx) {
     throw new Error('useAuth must be used within AuthProvider');
@@ -18,39 +18,36 @@ export const useAuth = () => {
   return ctx;
 };
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [user, setUser] = useState<any>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
 
-  // Check for saved authentication on mount
   useEffect(() => {
-    const checkAuth = () => {
-      const progress = localStorage.getItem('onboarding_progress');
-      if (progress) {
+    try {
+      const saved = localStorage.getItem('onboarding_progress');
+      if (saved) {
+        const parsed = JSON.parse(saved);
         setIsAuthenticated(true);
-        setUser({ hasCompletedOnboarding: true, name: 'User' });
+        setUser(parsed);
       }
+    } catch {
+      localStorage.removeItem('onboarding_progress');
+    } finally {
       setLoading(false);
-    };
-
-    checkAuth();
+    }
   }, []);
 
-  const login = (userData: any) => {
+  const login = useCallback((userData: any) => {
     setIsAuthenticated(true);
     setUser(userData);
-    setLoading(false);
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     setIsAuthenticated(false);
     setUser(null);
     localStorage.removeItem('onboarding_progress');
-    setLoading(true);
-  };
+  }, []);
 
   return (
     <UserContext.Provider value={{ isAuthenticated, user, login, logout, loading }}>
@@ -58,5 +55,3 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     </UserContext.Provider>
   );
 };
-
-export { AuthProvider, useAuth };
